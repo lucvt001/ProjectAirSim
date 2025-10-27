@@ -1,0 +1,9 @@
+ValidationModule,validation_module_example
+FaultInjectionModule,fault_injection_module
+Id,scene_name,weather,light_intensity,cloud_shadow_strength,wind_velocity,time_of_day
+scenario-0,scene_hello_cesium.jsonc,"[<WeatherParameter.SNOW: 3>, 0.3]|None|0.0|[0, 0, 0]|None"
+scenario-1,scene_hello_cesium.jsonc,"[<WeatherParameter.RAIN: 1>, 0.3]|None|0.4|[20, 0, 0]|None"
+scenario-2,scene_hello_cesium.jsonc,"[<WeatherParameter.FOG: 8>, 0.3]|None|0.8|[0, 20, 0]|None"
+scenario-3,scene_hello_cesium2.jsonc,"[<WeatherParameter.SNOW: 3>, 0.3]|None|0.0|[0, 0, 0]|None"
+scenario-4,scene_hello_cesium2.jsonc,"[<WeatherParameter.RAIN: 1>, 0.3]|None|0.4|[20, 0, 0]|None"
+scenario-5,scene_hello_cesium2.jsonc,"[<WeatherParameter.FOG: 8>, 0.3]|None|0.8|[0, 20, 0]|None"
