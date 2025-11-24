@@ -459,10 +459,47 @@ void AUnrealSimLoader::LoadUnrealScene() {
               GISRenderer = UnrealWorld->SpawnActor<AGISRenderer>(
                   AGISRenderer::StaticClass(), FTransform(), GISSpawnParams);
 
+              UnrealLogger::Log(projectairsim::LogLevel::kTrace,
+                                TEXT("[AUnrealSimLoader] Starting mesh loading from: '%s'"),
+                                *TilesDir);
+
               GISRenderer->Init(SimServer, TilesDir,
                                 Scene.GetHomeGeoPoint().geo_point,
-                                Scene.GetTilesAltitudeOffset(),
-                                HorizonTilesDir);
+                                Scene.GetTilesAltitudeOffset());
+
+              // Wait for mesh loading to complete before proceeding
+              if (GISRenderer) {
+                int32 WaitIterations = 0;
+                const int32 MaxWaitIterations = 1200; // 120 seconds max (100ms * 1200)
+                const float SleepDuration = 0.1f; // 100ms between checks
+                
+                UnrealLogger::Log(projectairsim::LogLevel::kTrace,
+                                  TEXT("[AUnrealSimLoader] Waiting for meshes to finish loading..."));
+                
+                while (!GISRenderer->IsLoadingComplete() && WaitIterations < MaxWaitIterations) {
+                  FPlatformProcess::Sleep(SleepDuration);
+                  WaitIterations++;
+                  
+                  // Log progress every 5 seconds
+                  if (WaitIterations % 50 == 0) {
+                    UnrealLogger::Log(projectairsim::LogLevel::kTrace,
+                                      TEXT("[AUnrealSimLoader] Still loading meshes... (%d seconds elapsed)"),
+                                      WaitIterations / 10);
+                  }
+                }
+                
+                if (GISRenderer->IsLoadingComplete()) {
+                  UnrealLogger::Log(projectairsim::LogLevel::kTrace,
+                                    TEXT("[AUnrealSimLoader] Mesh loading complete! Loaded %d meshes in %.1f seconds."),
+                                    GISRenderer->GetLoadedMeshCount(),
+                                    WaitIterations * SleepDuration);
+                } else {
+                  UnrealLogger::Log(projectairsim::LogLevel::kWarning,
+                                    TEXT("[AUnrealSimLoader] Mesh loading timeout after %.1f seconds. Proceeding with drone spawn anyway..."),
+                                    MaxWaitIterations * SleepDuration);
+                }
+              }
+              
               break;
             }
             case projectairsim::SceneType::kBlackShark: {
